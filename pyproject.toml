@@ -1,0 +1,29 @@
+[project]
+name = "reasoning-model-from-scratch"
+version = "0.1.0"
+description = "Study notes and code for Sebastian Raschka's 'Build a Reasoning Model (From Scratch)'"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # Official companion package (Qwen3 model, tokenizer, helpers).
+    # Pinned to 0.1.21: 0.2.0+ declare `Requires-Python <3.15`, which would
+    # block the latest Python. 0.1.21 is pure Python; its Ch2 APIs match 0.3.0.
+    # Revisit this pin when a release lifts the <3.15 cap.
+    "reasoning-from-scratch==0.1.21",
+    # Direct dependencies (mirroring the official package).
+    "torch>=2.10",
+    "tokenizers>=0.21.2",
+    "sympy>=1.14.0",
+    "matplotlib>=3.10.7",
+    "jupyterlab>=4.4.7",
+    "nbformat>=5.10.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+# This repo is a workspace for notes/experiments, not an installable package.
+package = false
