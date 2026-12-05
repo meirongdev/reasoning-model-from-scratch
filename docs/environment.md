@@ -17,6 +17,7 @@
 
 - 选择顺序：`cuda` → `mps` → `cpu`。开发机是 macOS（Apple Silicon），大概率用 `mps`。
 - 部分算子在 MPS 上不支持，或数值与 CUDA 略有差异，结果与书中数字有小幅偏差是正常的，先别当成 bug。
+- bf16 的 logits 精度很粗（17–32 之间间隔 0.125），会出现精确平局。我在 MPS 上实测过：无缓存和有缓存的贪心输出在第 33 个 token 处分歧（两个候选 logit 都是 23.000）。CPU 上两者完全一致，所以 notebook 里“输出必须一致”的检查只在 CPU 上严格断言。
 - Ch5 以后（涉及训练或大量采样）较吃算力。需要 GPU 的实验，先估算耗时和显存/内存，再决定本地跑、缩小规模，还是放到云 GPU 上。
 - 官方说明：Ch2–Ch4 在 CPU 和 GPU 上都能顺畅运行；Ch5、Ch6 想复现结果的话建议用 GPU。
 
@@ -30,7 +31,7 @@
 
 ```bash
 uv sync                      # 安装依赖
-uv run jupyter lab           # 启动 JupyterLab
-uv run python ch03/xxx.py    # 运行脚本
-uv run pytest -q             # 运行测试（如有）
+uv run jupyter lab           # 启动 JupyterLab，打开 chXX/chXX.ipynb
+# 无头执行整本 notebook（需在仓库内执行，notebook 靠 pyproject.toml 定位仓库根目录）
+uv run jupyter nbconvert --to notebook --execute --inplace ch02/ch02.ipynb
 ```

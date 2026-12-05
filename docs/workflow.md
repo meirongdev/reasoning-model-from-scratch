@@ -13,6 +13,10 @@
 
 ## 代码约定
 
+- **每章一个 notebook**（`chXX/chXX.ipynb`），节奏跟官方 notebook 走，小节编号沿用书里的。讲解写在 markdown cell（中文），代码注释用英文。这样可以只加载一次模型，反复试验，并且在原地看到中间结果。
+- **sanity check 写成 assert cell**，放在对应组件后面或单独一节，不再另写 pytest 文件。
+- **提交 notebook 时保留输出**，这样不重跑也能看到结果。提交前检查输出里没有本机绝对路径或密钥（用 `os.path.relpath` 打印路径）。无头重跑整本：`uv run jupyter nbconvert --to notebook --execute --inplace chXX/chXX.ipynb`。
+- 如果某段代码要被多个章节反复 import，到时再抽成 `.py` 模块；在此之前先留在 notebook 里。
 - 实现核心组件时，写**清晰、可读**的 PyTorch 代码，优先教学性而非性能或抽象：少用花哨的封装，函数短小，变量名对应书中/论文中的符号。实验和扩展代码不受此限，可以用更现代、更高效的写法，但仍要保持可读。
 - 关键张量处写 shape 注释，如 `# (batch, seq_len, vocab)`。
 - 每实现一个核心组件（verifier、采样、reward、GRPO loss），尽量配一个**小而快的 sanity check**：几条样例、已知答案、数值手算对照，而不是只靠“跑通了”。

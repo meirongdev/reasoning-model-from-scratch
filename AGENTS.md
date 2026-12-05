@@ -16,7 +16,7 @@
 
 - **语言**：用中文回答；代码、标识符、注释、commit message 用英文。
 - **技术栈**：实验可以用比书更新的模型、数据和库，但核心组件第一次实现要按书自己写，且一次只改一个变量、记录偏离。详见 [docs/experiments.md](docs/experiments.md)。
-- **代码**：核心组件写清晰、教学优先的 PyTorch；关键张量写 shape 注释；每个组件配小而快的 sanity check；评测先在小样本上跑通。详见 [docs/workflow.md](docs/workflow.md)。
+- **代码**：每章一个 notebook（`chXX/chXX.ipynb`），在里面边讲解边写代码；核心组件写清晰、教学优先的 PyTorch；关键张量写 shape 注释；每个组件配小而快的 sanity check（assert cell）；评测先在小样本上跑通。详见 [docs/workflow.md](docs/workflow.md)。
 - **不要**为了让结果“好看”而调参、改评测逻辑或挑样本；评估不好就如实记录。
 
 ## 边界

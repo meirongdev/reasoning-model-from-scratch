@@ -18,7 +18,7 @@
 
 ```bash
 uv sync            # 首次会下载 torch 等依赖，体积较大
-uv run jupyter lab # 或 uv run python chXX/your_script.py
+uv run jupyter lab # 打开 chXX/chXX.ipynb，从上到下运行
 ```
 
 Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reasoning-from-scratch` 固定在 `0.1.21`（`0.2.0` 起限制 `Python <3.15`）；需要对照官方 notebook 和练习解答时，把官方仓库 clone 到本仓库旁边。详见 [docs/environment.md](docs/environment.md)。
@@ -34,13 +34,13 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 ├── .python-version        # 最新稳定版 Python（3.15）
 ├── ch01/ … ch08/          # 每章一个目录，镜像官方仓库的章节划分
 │   ├── notes.md           # 本章笔记：要点、公式、踩坑、没看懂的问题、练习
-│   ├── *.py / *.ipynb     # 自己的实现与实验（随进度添加）
+│   ├── chXX.ipynb         # 本章 notebook：跟着书写代码、做实验、跑 sanity check
 │   └── results/           # 小体积的评估结果、日志、曲线（JSON/CSV/PNG）
 ├── appendix/              # 附录与练习解答
 └── data/ , checkpoints/   # 数据集、模型权重：已在 .gitignore 中，需要时再创建
 ```
 
-目前章节目录和笔记模板已建好，还没有实现代码。本章相关文件放本章目录，不要往根目录堆脚本。
+目前只有 [ch02/ch02.ipynb](ch02/ch02.ipynb) 有内容，其余章节只有笔记模板。本章相关文件放本章目录，不要往根目录堆脚本。
 
 ## 进度
 
@@ -49,7 +49,7 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 | 章节 | 主题 | 状态 | 笔记 |
 | --- | --- | --- | --- |
 | Ch01 | 理解推理模型 | ☐ | [notes](ch01/notes.md) |
-| Ch02 | 用预训练 LLM 生成文本 | ☐ | [notes](ch02/notes.md) |
+| Ch02 | 用预训练 LLM 生成文本 | 进行中（2.2–2.9 完成，练习待做） | [notebook](ch02/ch02.ipynb) · [notes](ch02/notes.md) |
 | Ch03 | 评估推理模型 | ☐ | [notes](ch03/notes.md) |
 | Ch04 | 推理时扩展提升推理 | ☐ | [notes](ch04/notes.md) |
 | Ch05 | 自我改进（self-refinement） | ☐ | [notes](ch05/notes.md) |
