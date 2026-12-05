@@ -23,15 +23,19 @@
 - PyPI 项目页把它描述为一本聚焦“提升 LLM 推理的方法”的独立书籍。
 - 作者的[配套主页](https://sebastianraschka.com/reasoning-from-scratch/)把 LLM 那本放在“接下来读什么”里，不是前置要求。较早版本的 PyPI README 曾建议想看常规 base 模型实现的读者去读 LLM 那本。
 - O'Reilly 标注难度为 Intermediate；主体章节设计为主要在消费级硬件上运行。
+- **Manning 图书页的 “about the reader” 只有一句话：“For readers who know Python and have some knowledge of machine learning.”**（会 Python，并有一些机器学习知识）。同一页上另有读者评语说它对几乎没有 LLM 经验的读者也友好，那是评语，不是官方要求。
+- 官方没有给出更细的前置知识清单，下面的细化是我的观察和推断。
 
-以下是**我的推断**（官方没有列出前置要求清单）：
+下表中“Ch2 实际用到”来自我做完 Ch2 notebook 的实际体验；Ch3 之后的内容我还没读到，只是根据 Manning 的章节描述（数学 verifier、self-consistency、RLVR/GRPO、蒸馏）和官方包依赖了 `sympy` 做的**推断**。
 
-| 需要 | 程度 |
-| --- | --- |
-| Python | 熟练 |
-| PyTorch | 会写训练循环，懂张量 shape、`no_grad`、`autograd` |
-| LLM 基础概念 | 知道 token、next-token prediction、logits 与 softmax、采样（temperature / top-p）、transformer 大致结构 |
-| 强化学习 | 不需要预先学，书里 Ch6 以后会讲 |
+| 领域 | 需要程度 | Ch2 实际用到 | Ch3 之后（推断） |
+| --- | --- | --- | --- |
+| Python | 熟练 | 生成器与 `yield`、装饰器、列表推导、`pathlib`、读 traceback | 字符串处理、答案抽取 |
+| PyTorch | 会基本张量操作 | `unsqueeze`/`squeeze`、`argmax`、`topk`、`cat`、`inference_mode`、dtype 与 device | 采样、优化器与 `backward`（RL 训练章节） |
+| 机器学习基础 | 官方要求“some knowledge” | 概率分布、softmax、logits 与概率的区别 | 损失函数、梯度下降、对数概率 |
+| LLM 概念 | 知道大意即可 | token 与分词、next-token 预测、自回归生成、贪心解码、EOS；KV cache 需要 attention 里 Q/K/V 的直觉和因果 mask | temperature / top-p 采样 |
+| 强化学习 | 不需要预先学 | 完全没用到 | 书里 Ch6 以后会讲 |
+| 数学 | 张量 shape 和矩阵乘法 | 看 shape 就够，不需要推导 attention | 概率与对数概率；策略梯度书里会讲 |
 
 ### 建议的做法
 
