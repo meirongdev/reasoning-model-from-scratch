@@ -20,10 +20,25 @@ __pycache__/
 *.ckpt
 **/downloads/
 
+# Files the official `reasoning_from_scratch` helpers write to the current
+# directory by default (i.e. into chXX/ when run from a chapter notebook).
+# Prefer passing out_dir / local_path under checkpoints/ or data/; these
+# rules are the safety net.
+**/qwen3/
+tokenizer-*.json
+math500_test.json
+math_train.json
+deepseek-r1-math-train.json
+# Per-sample MATH-500 eval dumps (math500-<device>.jsonl) at a chapter's top
+# level; copies deliberately saved under results/ stay trackable.
+/ch*/math500-*.jsonl
+
 # Secrets / local config
 .env
 .env.*
 *.key
+*.pem
+.claude/settings.local.json
 
 # OS / editor
 .DS_Store
