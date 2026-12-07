@@ -27,6 +27,14 @@
 - 下载权重和数据前先确认体积。权重和数据放 `checkpoints/`、`data/`，已被 `.gitignore` 忽略。
 - Qwen3 0.6B base 的权重（约 1.5 GB）和分词器放在 `checkpoints/qwen3/`，由 `download_qwen3_small` 从 Hugging Face（`rasbt/qwen3-from-scratch`）下载，备份在 Backblaze。`torch.load` 在 torch ≥ 2.6 默认 `weights_only=True`，加载 `.pth` 不会执行任意 pickle 代码。
 
+## Git hooks（密钥扫描）
+
+- `.githooks/pre-push` 在 push 前用 [gitleaks](https://github.com/gitleaks/gitleaks) 扫描**即将推送的 commit**（已在远端的不重复扫），发现疑似密钥就中止 push。输出中的密钥会被 `--redact` 遮住。
+- hooks 路径是本地配置，不随仓库走，**每个 clone 需执行一次** `git config core.hooksPath .githooks`。需要本机装有 gitleaks（`brew install gitleaks`，当前 8.30.1）；没装时 hook 会拒绝 push 并提示。
+- 被拦下时：真密钥要从历史中移除（`git reset` / `git rebase` 改写尚未推送的 commit），稳妥起见同时**作废并重新生成该密钥**；确认是误报再把 finding 的 `Fingerprint` 写进 `.gitleaksignore`。
+- 紧急情况可 `git push --no-verify` 跳过，不要养成习惯。
+- 手动扫全部历史：`gitleaks git --redact --verbose .`
+
 ## 常用命令
 
 ```bash

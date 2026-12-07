@@ -19,6 +19,7 @@
 ```bash
 uv sync            # 首次会下载 torch 等依赖，体积较大
 uv run jupyter lab # 打开 chXX/chXX.ipynb，从上到下运行
+git config core.hooksPath .githooks  # 每个 clone 一次：push 前用 gitleaks 扫描密钥
 ```
 
 Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reasoning-from-scratch` 固定在 `0.1.21`（`0.2.0` 起限制 `Python <3.15`）；需要对照官方 notebook 和练习解答时，把官方仓库 clone 到本仓库旁边。详见 [docs/environment.md](docs/environment.md)。
@@ -32,6 +33,7 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 ├── docs/                  # 参考文档（见上表）
 ├── pyproject.toml         # 依赖（uv 管理，直接声明 torch 等库）
 ├── .python-version        # 最新稳定版 Python（3.15）
+├── .githooks/             # 版本化的 git hooks（pre-push 跑 gitleaks）
 ├── ch01/ … ch08/          # 每章一个目录，镜像官方仓库的章节划分
 │   ├── notes.md           # 本章笔记：要点、公式、踩坑、没看懂的问题、练习
 │   ├── chXX.ipynb         # 本章 notebook：跟着书写代码、做实验、跑 sanity check
