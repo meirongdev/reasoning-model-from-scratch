@@ -42,7 +42,7 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 └── data/ , checkpoints/   # 数据集、模型权重：已在 .gitignore 中，需要时再创建
 ```
 
-目前只有 [ch02/ch02.ipynb](ch02/ch02.ipynb) 有内容，其余章节只有笔记模板。本章相关文件放本章目录，不要往根目录堆脚本。
+目前 [ch02/ch02.ipynb](ch02/ch02.ipynb)、[ch03/ch03.ipynb](ch03/ch03.ipynb)、[ch04/ch04.ipynb](ch04/ch04.ipynb) 和 [ch05/ch05.ipynb](ch05/ch05.ipynb) 有内容，其余章节只有笔记模板。本章相关文件放本章目录，不要往根目录堆脚本。
 
 ## 进度
 
@@ -52,9 +52,9 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 | --- | --- | --- | --- |
 | Ch01 | 理解推理模型 | ☐ | [notes](ch01/notes.md) |
 | Ch02 | 用预训练 LLM 生成文本 | ☑（2.2–2.9 和练习 2.1、2.2） | [notebook](ch02/ch02.ipynb) · [notes](ch02/notes.md) |
-| Ch03 | 评估推理模型 | ☐ | [notes](ch03/notes.md) |
-| Ch04 | 推理时扩展提升推理 | ☐ | [notes](ch04/notes.md) |
-| Ch05 | 自我改进（self-refinement） | ☐ | [notes](ch05/notes.md) |
+| Ch03 | 评估推理模型 | ◐（3.2–3.9 已跑通，练习未做） | [notebook](ch03/ch03.ipynb) · [notes](ch03/notes.md) |
+| Ch04 | 推理时扩展提升推理 | ◐（4.2–4.6 已跑通，练习未做） | [notebook](ch04/ch04.ipynb) · [notes](ch04/notes.md) |
+| Ch05 | 自我改进（self-refinement） | ◐（5.2–5.8 已跑通，练习未做） | [notebook](ch05/ch05.ipynb) · [notes](ch05/notes.md) |
 | Ch06 | 用强化学习训练推理模型 | ☐ | [notes](ch06/notes.md) |
 | Ch07 | 改进 GRPO | ☐ | [notes](ch07/notes.md) |
 | Ch08 | 蒸馏推理模型 | ☐ | [notes](ch08/notes.md) |
@@ -66,4 +66,4 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 
 | 章节 | 方法 | 模型 | 评测集 / 样本数 | 准确率 | 与书中设置的差异 |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+| Ch03 | 基线：贪心 + 默认模板，`number_then_full` 抽取，`max_new_tokens=2048` | Qwen3 0.6B base | MATH-500 前 10 题 | 30%（3/10） | 无；CPU（Apple M5）、PyTorch 2.15（书中表为 PyTorch 2.8，CPU 也是 30%） |
