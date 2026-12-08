@@ -6,6 +6,74 @@
 
 拿一个现成的预训练模型（Qwen3 0.6B base），让它一个 token 一个 token 地生成文本，再让生成变快。这是后面所有章节的地基：本书不改模型结构，评估、采样、self-refinement、RL 训练都要反复调用生成函数，所以生成要正确、可复现、够快。
 
+## 知识图谱
+
+实线是流程或因果，虚线是依赖或影响，粗线和虚线框指向后续章节（Ch04 一项是根据章节描述推断的）。GitHub 和 JupyterLab（4.1 起）能直接渲染下面的 Mermaid；本地导出图片可以用 `mmdc`。
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart TD
+  %% Ch02 knowledge map: boxes are concepts, edge labels say how they relate.
+
+  subgraph S1["2.4 分词"]
+    TXT["文本"] -->|"encode"| BPE["字节级 BPE 分词器<br/>生词拆成子词，最坏拆到字节<br/>没有 unk，decode 可原样还原"] --> IDS["token IDs (1, n)"]
+  end
+
+  subgraph S2["2.5–2.6 一次前向"]
+    MODEL["Qwen3 0.6B base<br/>tok_emb 与 out_head 共享权重"] --> HID["隐藏状态 (1, n, 1024)<br/>28 层 transformer，因果 mask"] -->|"out_head 投影"| LOGITS["logits (1, n, 151936)<br/>位置 i 预测第 i+1 个 token"]
+  end
+
+  subgraph S3["2.7 生成循环"]
+    LAST["只取最后一行 logits<br/>前面各行的 out_head 是多余的"]
+    GREEDY["贪心：argmax"]
+    LOOP["拼到序列末尾，再前向<br/>（自回归）"]
+    STOP["遇到 EOS 或 max_new_tokens 停止<br/>EOS 在 yield 前判断"]
+    LAST --> GREEDY --> LOOP -->|"下一步"| LAST
+    GREEDY --> STOP
+  end
+
+  IDS --> MODEL
+  LOGITS --> LAST
+  HID -.->|"最后一行要通过注意力<br/>读前面位置的 K/V"| LAST
+
+  subgraph S4["2.8–2.9 加速"]
+    NOCACHE["无缓存：每步重算整个前缀"]
+    KV["KV cache<br/>prefill 一次，之后每步只喂 1 个 token"]
+    POS["current_pos 在模型上<br/>每次生成前 reset"]
+    MEM["每 token 112 KiB<br/>长上下文受显存限制"]
+    COMPILE["torch.compile<br/>算子融合 · warm-up · 重编译上限"]
+    MPS["练习 2.2：MPS 比 CPU<br/>无缓存快约 9 倍，KV cache 快约 1.3 倍"]
+    NOCACHE -->|"因果 mask 保证旧 K/V 不变<br/>CPU 上快约 10 倍"| KV
+    KV --- POS
+    KV --- MEM
+    COMPILE -->|"CPU 上只帮 KV cache 版"| KV
+  end
+
+  subgraph S5["可复现与验证"]
+    DET["前向是确定函数<br/>贪心没有随机数"]
+    SAME["同设备、同版本、同计算路径<br/>输出逐 token 一致"]
+    BF16["bf16：logits 落在 0.125 网格"]
+    TIE["精确平局<br/>换计算路径可能选出不同 token"]
+    CHECK["sanity check<br/>缓存 = 无缓存（CPU 严格）<br/>teacher forcing · 重复调用一致"]
+    DET --> SAME --> CHECK
+    BF16 --> TIE -->|"非 CPU 只警告"| CHECK
+  end
+
+  LOOP -->|"朴素实现"| NOCACHE
+  GREEDY --> DET
+  MPS -.->|"第 33 个 token 分歧"| TIE
+
+  %% Next chapters: dashed boxes, placed under the concepts they build on.
+  CH4["下一步 Ch04 采样（按章节描述推断）<br/>temperature / top-p · self-consistency"]
+  CH3["下一章 Ch03 评估<br/>贪心生成 → 抽取 boxed 答案 → 规范化<br/>→ sympy 判等 → 准确率"]
+
+  KV ==>|"生成函数被反复调用"| CH3
+  DET ==>|"贪心换成采样"| CH4
+
+  classDef next fill:#eef3ff,stroke:#6b7fd7,stroke-dasharray:4 3
+  class CH3,CH4 next
+```
+
 ## 核心概念 / 公式
 
 ### 生成循环（2.6–2.7）
