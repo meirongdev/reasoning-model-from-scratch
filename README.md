@@ -13,6 +13,7 @@
 | [docs/environment.md](docs/environment.md) | Python/uv、依赖取舍、设备选择、常用命令 |
 | [docs/experiments.md](docs/experiments.md) | 实验可以用最新技术栈，以及偏离书中设置时要守的规则 |
 | [docs/workflow.md](docs/workflow.md) | 每章工作流、代码约定、常见坑清单 |
+| [docs/studio.md](docs/studio.md) | 在 homelab Mac Studio 上跑训练和长评测（Ch06 起） |
 
 ## 快速开始
 
@@ -55,7 +56,7 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 | Ch03 | 评估推理模型 | ◐（3.2–3.9 已跑通，练习未做） | [notebook](ch03/ch03.ipynb) · [notes](ch03/notes.md) |
 | Ch04 | 推理时扩展提升推理 | ◐（4.2–4.6 已跑通，练习未做） | [notebook](ch04/ch04.ipynb) · [notes](ch04/notes.md) |
 | Ch05 | 自我改进（self-refinement） | ◐（5.2–5.8 已跑通，练习未做） | [notebook](ch05/ch05.ipynb) · [notes](ch05/notes.md) |
-| Ch06 | 用强化学习训练推理模型 | ☐ | [notes](ch06/notes.md) |
+| Ch06 | 用强化学习训练推理模型 | ◐（脚本与检查已就绪，训练待在 Studio 上跑） | [README](ch06/README.md) · [notes](ch06/notes.md) |
 | Ch07 | 改进 GRPO | ☐ | [notes](ch07/notes.md) |
 | Ch08 | 蒸馏推理模型 | ☐ | [notes](ch08/notes.md) |
 | 附录 | 参考资料与练习解答 | ☐ | [appendix](appendix/) |

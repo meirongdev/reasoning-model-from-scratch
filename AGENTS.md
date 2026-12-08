@@ -24,6 +24,7 @@
 - **不要擅自 commit / push**，除非我明确要求。
 - **不要提交**权重、checkpoint、数据集、`.venv`、大体积输出、密钥。`.gitignore` 缺规则时提醒我。
 - 安装依赖、下载大文件、启动长时间训练前，先说明做什么、多大、多久，等我确认。
+- 大型训练和长评测不在笔记本上跑，放到 homelab 的 Mac Studio（见 [docs/studio.md](docs/studio.md)）；笔记本上只写脚本、跑轻量检查。
 - 不要擅自降级 Python（当前用最新稳定版）；依赖装不上时先告诉我。
 
 ## 文档索引
@@ -35,3 +36,4 @@
 | [docs/environment.md](docs/environment.md) | Python/uv、依赖取舍、设备（mps/cuda）、常用命令 |
 | [docs/experiments.md](docs/experiments.md) | 技术栈偏离规则、可复现性要求 |
 | [docs/workflow.md](docs/workflow.md) | 每章工作流、代码约定、常见坑清单 |
+| [docs/studio.md](docs/studio.md) | 在 homelab Mac Studio 上跑训练和长评测：准备、防中断、带回结果 |
