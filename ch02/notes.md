@@ -2,8 +2,28 @@
 
 ## 本章要解决的问题（用自己的话）
 
+> Claude 起草，待我用自己的话改写。
+
+拿一个现成的预训练模型（Qwen3 0.6B base），让它一个 token 一个 token 地生成文本，再让生成变快。这是后面所有章节的地基：本书不改模型结构，评估、采样、self-refinement、RL 训练都要反复调用生成函数，所以生成要正确、可复现、够快。
 
 ## 核心概念 / 公式
+
+### 生成循环（2.6–2.7）
+
+- `input_ids (batch, seq_len) → logits (batch, seq_len, vocab)`，位置 i 的 logits 预测第 i+1 个 token。
+- 生成只用最后一行：`argmax` → 拼到序列末尾 → 再喂进去，遇到 EOS 或 `max_new_tokens` 就停。EOS 在 `yield` 之前判断，调用方看不到它。
+- 前面位置的**隐藏状态**必须算，因为最后一个位置要通过注意力读它们。多余的只有前面各行的 `out_head` 投影（1024 → 151,936），约占每个位置计算量的 26%。
+
+### KV cache（2.8）
+
+- 缓存每一层里每个 token 的 K、V。因果 mask 保证后面的 token 不会改变前面 token 的 K、V，所以算一次就能存起来。Q 不用存。
+- 每个 token 的缓存 = `2 (K, V) × 28 层 × 8 个 KV 组 × 128 维 × 2 字节 = 112 KiB`。上下文拉满 40,960 个 token 时约 4.4 GiB，比权重（约 1.2 GB）还大。
+- 位置计数器 `current_pos` 在**模型**上，不在缓存里：每次生成前必须 reset，同一个模型实例不能交错跑两个带缓存的生成。
+
+### `torch.compile`（2.9）
+
+- 把前向追踪成计算图，再把小算子融合成更少的 kernel。第一次调用要编译（warm-up），输入形状变化可能触发重新编译。
+- 本机 CPU 上只对 KV cache 版本有用（约 1.2 倍）；MPS 上对两个版本都有约 1.2 倍。
 
 ### 同样的输入，输出确定吗？模型是确定的，随机性来自解码
 
@@ -43,18 +63,38 @@ probs_T = torch.softmax(last.float() / 0.5, dim=-1)  # T = 0.5: sharper distribu
 
 
 ## 我的实现
-- 文件：
+- 文件：[ch02.ipynb](ch02.ipynb)（2.2–2.9 和两道练习）
+- 分词器、Qwen3 模型和 `KVCache` 用官方包 `reasoning_from_scratch`（0.1.21）。
+- 两个生成函数 `generate_text_basic_stream` 和 `generate_text_basic_stream_cache` 写在 notebook 里（Claude 写的，思路与官方一致），还没有抽成 `.py` 模块。
 
 ## 验证与结果
+
+共同设置：Qwen3 0.6B base、bf16、贪心解码、1 个 prompt（`"Explain large language models in a single sentence."`）、`max_new_tokens=100`（遇到 EOS 停在 41 个 token）、PyTorch 2.15、Apple M5。数字取自 notebook 的同一次运行，速度会随机器负载波动。对比的是官方 notebook 里的表（Mac Mini M4），硬件不同，只看趋势。
+
 | 实验 | 设置（模型 / 样本数 / 解码参数 / 设备） | 结果 | 与书中对比 |
 | --- | --- | --- | --- |
-| | | | |
+| sanity checks | 见上 / CPU | 全部通过：形状、确定性、重复性、EOS、teacher forcing | — |
+| KV cache | 见上 / CPU，不编译 | 3.6 → 36.7 tokens/sec（约 10 倍），输出与无缓存一致 | 官方 M4 CPU：5 → 29 |
+| `torch.compile` | 见上 / CPU | 无缓存 3.6 → 3.6；KV cache 36.7 → 43.8（约 1.2 倍）；输出不变 | 官方 M4 CPU：5 → 5；29 → 68 |
+| GPU（练习 2.2） | 见上 / MPS | 无缓存 34.0，编译后 41.7；KV cache 48.4，编译后 58.8。不编译的 KV cache 版在第 33 个 token 与 CPU 分歧（bf16 平局） | 官方 M4 GPU：27 / 43；41 / 71 |
 
 ## 踩坑记录
 
+- **`current_pos` 在模型上**：忘记 reset，或者在同一个模型上交错两个带缓存的生成器，都会因为 mask 形状对不上而报 `RuntimeError`（notebook 的踩坑实验）。
+- **bf16 精确平局**：不同计算路径（缓存 / 无缓存、编译 / 不编译、CPU / MPS）可能选出不同的 token。所以跨路径的逐 token 对照只在 CPU 上严格断言。
+- **重复性断言比错了对象**：sanity check 最初拿第二次运行和无缓存的参考输出比，而不是和自己的第一次运行比。在路径合理分歧的设备上会误报 "not repeatable"。已修。
+- **dynamo 的 `recompile_limit`**：同一进程里先编译 CPU 模型，再编译 GPU 上的副本，会撞上每个函数 8 个编译版本的上限，打印警告后退回不编译执行，速度和输出看起来都像没编译。编译前先 `torch._dynamo.reset()`。
+- **参数量 752M 而不是 0.6B**：`.pth` 把共享权重的 `tok_emb` 和 `out_head` 存了两份，`model.parameters()` 数了两遍。
+- **流式打印可能出现 `�`**：逐 token decode 时，emoji、生僻字的单个 token 只是半个 UTF-8 字符（练习 2.1 的推论，没有专门验证）。
 
 ## 没看懂 / 待追问
 
+- Inductor 是不是把编译产物缓存到了磁盘？KV cache 版的 warm-up 从最早的 34.6 秒降到了约 7 秒，缓存位置没核实。
+- 无缓存版编译的 warm-up 更久（约 15 秒），是不是每步序列长度都在变、触发了多次重编译？可以用 `TORCH_LOGS="recompiles"` 验证。
+- 编译后的 KV cache 版在 MPS 上为什么反而和 CPU 一致？推测是计算顺序变了，没验证。
+- CPU 线程数变化会不会改变贪心输出？
+- 官方在 H100 上看到 KV cache 反而略慢（51 对 48 tokens/sec），我没有 CUDA 环境验证。
 
 ## 练习
-- [ ]
+- [x] 练习 2.1：编码未知词（Claude 代做，见 notebook 末尾）
+- [x] 练习 2.2：在 GPU 设备上运行代码（在 MPS 上做的，Claude 代做，见 notebook 末尾）

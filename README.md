@@ -51,7 +51,7 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 | 章节 | 主题 | 状态 | 笔记 |
 | --- | --- | --- | --- |
 | Ch01 | 理解推理模型 | ☐ | [notes](ch01/notes.md) |
-| Ch02 | 用预训练 LLM 生成文本 | 进行中（2.2–2.9 完成，练习待做） | [notebook](ch02/ch02.ipynb) · [notes](ch02/notes.md) |
+| Ch02 | 用预训练 LLM 生成文本 | ☑（2.2–2.9 和练习 2.1、2.2） | [notebook](ch02/ch02.ipynb) · [notes](ch02/notes.md) |
 | Ch03 | 评估推理模型 | ☐ | [notes](ch03/notes.md) |
 | Ch04 | 推理时扩展提升推理 | ☐ | [notes](ch04/notes.md) |
 | Ch05 | 自我改进（self-refinement） | ☐ | [notes](ch05/notes.md) |
