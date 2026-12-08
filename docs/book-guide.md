@@ -4,11 +4,15 @@
 
 ## 学习路线
 
-| 阶段 | 章节 | 主题 |
+阶段划分和章节范围来自书中图 CH03_F01（官方 Ch03 notebook 的章首图）。Ch1 不在图里，是全书导论；主题一列 Ch4 之后的细节是根据章节描述推断的。
+
+| 阶段（书中图 CH03_F01） | 章节 | 主题 |
 | --- | --- | --- |
-| 基础与评估 | Ch1–Ch3 | 什么是推理模型；用预训练 LLM 生成文本（含 KV cache）；用数学题 + verifier 评估模型 |
-| 不改权重地提升推理 | Ch4–Ch5 | 推理时扩展（chain-of-thought、采样、self-consistency）；self-refinement |
-| 训练推理模型 | Ch6–Ch8 | 可验证奖励的强化学习（RLVR/GRPO）；GRPO 改进（如 format reward 等）；蒸馏 |
+| 导论 | Ch1 | 什么是推理模型 |
+| Stage 1：LLM 基础 | Ch2 | 加载预训练权重；文本生成（含 KV cache） |
+| Stage 2：衡量性能 | Ch3 | 评估分两类：基于 benchmark 的（选择题、**verifier**）和基于评判的（排行榜、LLM 裁判）；本章做 verifier：数学题 + 自动判分 |
+| Stage 3：不训练的推理 | Ch4–Ch5 | 推理时技巧：进阶的文本生成与投票（采样、self-consistency）；self-refinement |
+| Stage 4：带训练的推理 | Ch6–Ch8 | 强化学习（推断：RLVR/GRPO 及其改进，如 format reward）；蒸馏 |
 | 附录 | A–G | 参考资料、练习解答等 |
 
 整体主线：**一个基础模型 → 能可靠评估 → 不训练也能变强 → 用 RL 训练变强 → 蒸馏到小模型**。每一章的评估结果应该能和上一章对比，这是检验自己是否做对的主要依据。
