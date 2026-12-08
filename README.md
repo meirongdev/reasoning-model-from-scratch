@@ -67,3 +67,4 @@ Python 使用最新稳定版 3.15（见 `.python-version`）。官方包 `reason
 | 章节 | 方法 | 模型 | 评测集 / 样本数 | 准确率 | 与书中设置的差异 |
 | --- | --- | --- | --- | --- | --- |
 | Ch03 | 基线：贪心 + 默认模板，`number_then_full` 抽取，`max_new_tokens=2048` | Qwen3 0.6B base | MATH-500 前 10 题 | 30%（3/10） | 无；CPU（Apple M5）、PyTorch 2.15（书中表为 PyTorch 2.8，CPU 也是 30%） |
+| Ch05 | 自我改进 1 轮，logprob 打分（T 0.7、top-p 0.9、批评 192 token、种子 42） | Qwen3 0.6B base | MATH-500 前 20 题 | 20%（4/20）；同 20 题贪心基线 25%（5/20），不打分 25%（5/20） | 设置同官方补充脚本；CPU（Apple M5）、PyTorch 2.15（官方为全量 500 题、CUDA：21.4%） |
