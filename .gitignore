@@ -29,6 +29,10 @@ tokenizer-*.json
 math500_test.json
 math_train.json
 deepseek-r1-math-train.json
+qwen3-235b-a22b-math-train.json
+# Raw teacher generations (ch08/generate_teacher_data.py): model output of a third-party model, tens of MB at
+# full scale, regenerable. summary.json and config.json next to them stay trackable.
+/ch*/results/teacher/*/records.jsonl
 # Per-sample MATH-500 eval dumps (math500-<device>.jsonl) at a chapter's top
 # level; copies deliberately saved under results/ stay trackable.
 /ch*/math500-*.jsonl
