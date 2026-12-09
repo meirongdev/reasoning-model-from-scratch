@@ -11,7 +11,86 @@
 3. **损失 $-\frac{1}{N}\sum_i A_i \log p(y^{(i)} \mid x)$**：为什么有负号，为什么要对优势 `.detach()`？这里用的是求和的序列 logprob，不是 Ch05 的平均值，这对长回答有什么影响？采样时为什么用 `@torch.no_grad()`，而不是 Ch05 用的 `@torch.inference_mode()`？
 
 ## 知识图谱
-<!-- 收尾时画（Mermaid），做法见 docs/workflow.md -->
+
+实线是流程，虚线是影响、对照或旁支，粗线和虚线框指向后续章节；橙色虚线框是推断。图里官方的数字来自官方 `ch06_main.ipynb` 的 6.12，本仓库的数字来自 [README.md](README.md#实测结果) 和 `results/`（还没有 `ch06.ipynb`，所以出处是这两处）。三道自测题的答案由我自己写，所以涉及它们的节点只画结构，标了“→ 自测题 N”。GitHub 和 JupyterLab（4.1 起）能直接渲染下面的 Mermaid；本地导出图片可以用 `mmdc`。
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart TD
+  %% Ch06 knowledge map: boxes are concepts, edge labels say how they relate.
+
+  subgraph S1["6.1–6.2 为什么用 RL，为什么是 GRPO"]
+    PRE["预训练：每个 token 都有标准答案<br/>优化下一个 token 的预测"]
+    RLHF["RLHF（InstructGPT，2022）<br/>人类偏好标签 + 另训一个奖励模型（大而贵）"]
+    RLVR["RLVR：可自动验证的确定性奖励<br/>数学：答案对不对 · 代码：编译或运行<br/>整段回答写完后只给一个 0 或 1"]
+    PPO["PPO：策略梯度算法<br/>另需一个 LLM 来算价值函数"]
+    GRPO["GRPO（DeepSeekMath 首用，R1 采用）<br/>不要价值模型<br/>同一道题采样多个回答，互相比较得到学习信号"]
+    PRE -.->|"RL 是预训练之后的阶段<br/>也可直接作用在 base 模型（R1-Zero 式）"| RLVR
+    RLHF -->|"换掉学出来的奖励模型"| RLVR
+    PPO -->|"去掉价值模型"| GRPO
+    RLVR -->|"本章：RLVR + GRPO，规模小很多"| GRPO
+  end
+
+  PARTS["前面章节的零件<br/>Ch02 KV cache 生成 · Ch03 判分器<br/>Ch04 温度和 top-p · Ch05 logprob 打分"]
+
+  subgraph S2["6.4–6.11 一步训练（每道题一步，不做 batching）"]
+    PROB["6.4 一道题：problem + answer<br/>12000 题，与 MATH-500 不重叠<br/>不用 solution，让模型自由探索解法"]
+    SAMP["6.5 采样 8 个回答（rollout）<br/>no_grad：不建计算图<br/>温度 0.8 · top-p 0.9 · 最多 512 token"]
+    REW["6.6 奖励：Ch03 的判分<br/>末个 boxed 答案对 → 1，否则 0<br/>没有 boxed 也是 0（隐含的格式奖励）"]
+    ADV["6.7 优势 A_i = (r_i − 均值) / (标准差 + ε)<br/>8 个奖励全相同 → A 全为 0 → 这一步不更新"]
+    LP["6.8 序列 logprob：答案 token 的 logprob 求和<br/>带梯度地重新前向 · gather 取实际 token<br/>Ch05 打分用的是平均（求和与平均的区别 → 自测题 3）"]
+    LOSS["6.9 损失 = −mean(A_i · 序列 logprob_i)<br/>负号与 detach 的原因 → 自测题 3"]
+    UPD["6.11 backward → 梯度裁剪 1.0 → AdamW（lr 1e-5）<br/>其余都是标准训练循环，只有损失是新的"]
+    PROB --> SAMP
+    SAMP -->|"每个回答一个 0 或 1"| REW
+    REW -->|"8 个奖励"| ADV
+    SAMP -->|"token_ids（提示 + 回答）"| LP
+    ADV --> LOSS
+    LP --> LOSS
+    LOSS --> UPD
+    UPD -.->|"下一道题"| PROB
+  end
+
+  PARTS -.->|"复用"| SAMP
+  PARTS -.->|"复用"| REW
+  PARTS -.->|"复用"| LP
+  GRPO ==>|"算法"| ADV
+
+  subgraph S3["6.12 官方结果（MATH-500 全量 500 题，贪心）"]
+    OFF["base 15.2%（平均 78.85 token）<br/>reasoning 模型 48.2%（1369.79）<br/>GRPO 50 步 47.4%（586.11）<br/>设置：8 rollout · 512 token"]
+    UNSTABLE["书中提醒：训练更久不一定更好<br/>GRPO 相对不稳定 → 下一章改进"]
+    OFF --> UNSTABLE
+  end
+
+  subgraph S4["本仓库实测（M5 Max · MPS · 种子 42 · 单次运行）"]
+    OURS["500 题：base 79/500 = 15.8% → step 50 237/500 = 47.4%（平均 639 token）<br/>前 100 题曲线：18 → 49 → 51 → 45 → 49 → 54<br/>大跳升在前 10 步，之后在 ±5 的噪声里"]
+    COST["训练 50 步 36.9 分钟<br/>memory_gb 峰值 42.8 GB（含分配器缓存）<br/>step 50 的全量评测约 94 分钟"]
+    ZERO["50 步里有 25 步 8 个奖励全相同 → 没有梯度<br/>训练奖励 前 10 步 0.20 → 后 10 步 0.61<br/>平均回答长度 209 → 396 token"]
+    BOX["提升不是学会了 boxed：<br/>base 已有 77.2% 的回答带 boxed，其中 17.6% 对<br/>step 50 有 90.4% 带 boxed，其中 52.0% 对"]
+    NOISE["评测有噪声：同一 checkpoint 两套评测代码都是 54/100<br/>但逐题只有 90/100 一致"]
+    INFER["（推断）提升来自更长的逐步推理<br/>只看到长度和正确率同时上升，没做控制长度的实验"]
+    OURS --> COST
+    OURS --> ZERO
+    OURS --> BOX
+    OURS --> NOISE
+    BOX -.-> INFER
+  end
+
+  OFF -.->|"对照：47.4% 相同，但我们只有一个种子"| OURS
+  ADV -.->|"实测：一半的步没有信号"| ZERO
+
+  %% Next chapters: dashed boxes.
+  CH7["下一章 Ch07 改进 GRPO<br/>跟踪优势和熵 · 裁剪策略比值 · KL 项 · 格式奖励<br/>针对：训练更久变得不稳定"]
+  CH8["下一章 Ch08 蒸馏<br/>同一批 12000 题，用教师写好的回答代替自己采样<br/>损失换成交叉熵"]
+  UNSTABLE ==>|"训练更久不稳定"| CH7
+  PROB ==>|"同一批训练题"| CH8
+
+  classDef next fill:#eef3ff,stroke:#6b7fd7,stroke-dasharray:4 3
+  classDef infer fill:#fff7e6,stroke:#d19a3a,stroke-dasharray:4 3
+  class CH7,CH8 next
+  class INFER infer
+```
+
 
 
 ## 核心概念 / 公式
