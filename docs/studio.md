@@ -52,6 +52,8 @@ PYTHONUNBUFFERED=1 caffeinate -i uv run python ch06/train_grpo.py --run_name mai
 
 - **结果不保证逐位可复现**。MPS 上同一种子不一定得到相同的 token（见 [environment.md](environment.md#设备) 里 bf16 平局的例子）。需要逐位对照时用 CPU，`check_grpo.py` 默认就跑在 CPU 上。比较不同运行时，看趋势和全量准确率，不要逐 token 对比。
 - **内存**：MPS 用统一内存，官方给的内存需求见本章 README。显存不够报错时，先确认没有别的大进程。减少 rollout 数或 token 数会改变实验，算偏离，要记录。
+- **MPS 的分配器缓存会越涨越大，长任务要定期释放**。Ch08 蒸馏第一次完整训练时，样本长度每步都不同，`memory_gb`（`torch.mps.driver_allocated_memory`，含缓存）涨到 115 GB（机器共 128 GB），交换区用满，训练几乎停住。解决办法是每隔几步调用 `torch.mps.empty_cache()`（Ch08 每 10 步，Ch07 每步；代码在 `lib/runtime.py` 的 `free_cached_memory`），它不改任何张量和结果（同样的数据和种子，第 50 步的 loss 逐位相同），之后 Ch08 全程 29–47 GB。教训：（1）长训练开始时就盯 `memory_gb` 和交换区（`sysctl vm.swapusage`），不要等它爆；（2）`memory_gb` 含缓存，所以会高估真正在用的内存，但缓存涨到顶就会开始换页，不能忽略。
+- **本机实测的峰值内存**（`memory_gb`，含缓存）：Ch06 GRPO 50 步 42.8 GB；Ch07 7.3 基线 64.9 GB、7.4 73.5 GB；Ch08 蒸馏 46.6 GB（加了定期释放之后）。官方给的 Ch06 内存需求是 20.31 GB（8 × 512），我们高很多，主要是缓存的缘故，没有逐项拆分。
 - 遇到 MPS 不支持的算子报错时，可以设 `PYTORCH_ENABLE_MPS_FALLBACK=1` 回退到 CPU（会变慢）。用了就在笔记里注明。
 
 ## 带回结果
