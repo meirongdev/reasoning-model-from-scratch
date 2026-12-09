@@ -1,0 +1,16 @@
+{
+  "run_name": "pilot-qwen4",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "Qwen__Qwen4-35B-A3B",
+  "source": "qwen3-235b-a22b-math-train",
+  "start": 0,
+  "rounds": "1:6,4:16,8:28",
+  "max_tokens": 8192,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "timeout": 1800,
+  "api_key_env": "OMLX_API_KEY",
+  "api_key_file": null,
+  "overwrite": false,
+  "started": "2026-12-09 07:25:48"
+}

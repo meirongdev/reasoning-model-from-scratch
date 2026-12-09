@@ -1,0 +1,7 @@
+label,which_model,checkpoint,device,attn,n,correct,accuracy,avg_gen_tokens,minutes,max_new_tokens,git_commit,torch
+base,base,book weights,mps,sdpa,100,18,0.18,91.16,1.5,2048,e3e3ca4,2.15.0
+main-step00050,base,checkpoints/ch06/main/qwen3-0.6B-rlvr-grpo-step00050.pth,mps,sdpa,100,54,0.54,651.22,10.4,2048,e3e3ca4,2.15.0
+baseline-100-step00050,base,checkpoints/ch07/baseline-100/qwen3-0.6B-rlvr-grpo-step00050.pth,mps,sdpa,100,46,0.46,567.6,9.0,2048,e3e3ca4,2.15.0
+baseline-100-step00100,base,checkpoints/ch07/baseline-100/qwen3-0.6B-rlvr-grpo-step00100.pth,mps,sdpa,100,44,0.44,458.27,8.0,2048,e3e3ca4,2.15.0
+clip-100-step00050,base,checkpoints/ch07/clip-100/qwen3-0.6B-rlvr-grpo-step00050.pth,mps,sdpa,100,52,0.52,592.18,13.1,2048,e3e3ca4,2.15.0
+clip-100-step00100,base,checkpoints/ch07/clip-100/qwen3-0.6B-rlvr-grpo-step00100.pth,mps,sdpa,100,48,0.48,508.98,8.2,2048,e3e3ca4,2.15.0
